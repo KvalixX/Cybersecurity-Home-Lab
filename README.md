@@ -1,34 +1,39 @@
-# Cybersecurity Home Lab — Wazuh SIEM & Linux Security Monitoring
+<div align="center">
 
-A practical cybersecurity monitoring home lab built with **Wazuh SIEM** to collect, analyze, and investigate security events on Linux endpoints. This repository documents the lab architecture, endpoint onboarding, authentication and privilege monitoring, and File Integrity Monitoring (FIM) validation tests.
+# 🛡️ Cybersecurity Home Lab — Wazuh SIEM & Linux Security Monitoring
 
-## Table of Contents
+**Practical endpoint security monitoring, log analysis, and File Integrity Monitoring (FIM) using Wazuh SIEM on Ubuntu Linux.**
 
-- [Project Objectives](#project-objectives)
-- [Architecture and Environment](#architecture-and-environment)
-- [Technologies Used](#technologies-used)
-- [Installation and Configuration Overview](#installation-and-configuration-overview)
-- [Completed Security Monitoring Tests](#completed-security-monitoring-tests)
-- [Wazuh Detection Rules](#wazuh-detection-rules)
-- [Screenshots and Evidence](#screenshots-and-evidence)
-- [Project Status](#project-status)
-- [Future Improvements](#future-improvements)
-- [Documentation](#documentation)
+[![Wazuh](https://img.shields.io/badge/Wazuh%20SIEM-4.14.11-0094D4?style=for-the-badge&logo=wazuh&logoColor=white)](https://wazuh.com/)
+[![Ubuntu Server](https://img.shields.io/badge/Ubuntu%20Server-Manager%20%26%20Dashboard-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com/server)
+[![Ubuntu Desktop](https://img.shields.io/badge/Ubuntu%20Desktop-26.04.1%20LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com/desktop)
+[![OpenSSH](https://img.shields.io/badge/OpenSSH-Auth%20Monitoring-2C3E50?style=for-the-badge&logo=openssh&logoColor=white)](https://www.openssh.com/)
+[![Linux](https://img.shields.io/badge/Linux-Audit%20%26%20FIM-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://www.kernel.org/)
 
----
+[Architecture](#%EF%B8%8F-architecture--environment) •
+[Completed Tests](#-completed-security-monitoring-tests) •
+[Detection Rules](#-wazuh-detection-rules) •
+[Evidence](#-screenshots--evidence) •
+[Roadmap](#-future-roadmap) •
+[Docs](#-documentation)
 
-## Project Objectives
-
-- Build a functional SIEM monitoring environment using Wazuh Manager, Wazuh Dashboard, and a Linux Wazuh Agent.
-- Collect and analyze Linux authentication, privilege escalation, account management, and file integrity logs.
-- Validate detection coverage through controlled, repeatable security tests.
-- Document observed Wazuh rule IDs, severities, and supporting evidence for each scenario.
+</div>
 
 ---
 
-## Architecture and Environment
+## 🎯 Project Overview & Objectives
 
-The lab consists of two virtualized Linux machines on an isolated lab network:
+This home lab demonstrates a complete Linux security monitoring pipeline built with **Wazuh SIEM**. It focuses on collecting, normalizing, and investigating host-based security events in real time.
+
+- **SIEM Deployment:** Build a working Wazuh Manager, Wazuh Dashboard, and Linux Agent pipeline.
+- **Authentication Monitoring:** Detect failed and successful SSH logins alongside PAM session lifecycles.
+- **Account & Privilege Auditing:** Monitor Linux user/group creation and `sudo` root privilege execution.
+- **File Integrity Monitoring (FIM):** Validate real-time detection of file creation, modification, and deletion.
+- **Evidence-Driven Documentation:** Record exact commands, observed Wazuh rule IDs, severities, and screenshots.
+
+---
+
+## 🏗️ Architecture & Environment
 
 ```mermaid
 flowchart LR
@@ -37,124 +42,59 @@ flowchart LR
     Manager --> Dashboard
 ```
 
-### Environment Details
-
 | Component | Details |
-|---|---|
+| :--- | :--- |
 | **Wazuh Server Hostname** | `Ubuntu-Server` |
 | **Wazuh Server IP** | `10.0.2.3` |
-| **Wazuh Dashboard URL** | `https://10.0.2.3` |
-| **Monitored Endpoint Hostname** | `Ubuntu-Desktop` |
-| **Monitored Endpoint IP** | `10.0.2.15` |
-| **Monitored Endpoint OS** | Ubuntu 26.04.1 LTS |
-| **Wazuh Agent Name** | `UbuntuUser` |
-| **Wazuh Agent ID** | `001` |
+| **Wazuh Dashboard** | `https://10.0.2.3` |
+| **Monitored Endpoint** | `Ubuntu-Desktop` (`10.0.2.15`) |
+| **Endpoint OS** | Ubuntu 26.04.1 LTS |
+| **Wazuh Agent Name / ID** | `UbuntuUser` (`001`) |
 | **Wazuh Agent Version** | `4.14.11` |
 
-For detailed network and component notes, see [docs/architecture.md](docs/architecture.md).
+---
+
+## 🧰 Technologies Used
+
+| Technology | Role in Lab |
+| :--- | :--- |
+| ![Wazuh](https://img.shields.io/badge/Wazuh%20SIEM-0094D4?style=flat-square&logo=wazuh&logoColor=white) | Security event collection, rule correlation, FIM, and Threat Hunting dashboard |
+| ![Ubuntu](https://img.shields.io/badge/Ubuntu%20Server-E95420?style=flat-square&logo=ubuntu&logoColor=white) | Hosts the Wazuh Manager and Wazuh Dashboard (`10.0.2.3`) |
+| ![Ubuntu](https://img.shields.io/badge/Ubuntu%20Desktop-E95420?style=flat-square&logo=ubuntu&logoColor=white) | Monitored Linux endpoint running Wazuh Agent `4.14.11` (`10.0.2.15`) |
+| ![OpenSSH](https://img.shields.io/badge/OpenSSH-2C3E50?style=flat-square&logo=openssh&logoColor=white) | Remote access service and SSH authentication log source |
+| ![Linux](https://img.shields.io/badge/Linux%20Logs%20%26%20PAM-FCC624?style=flat-square&logo=linux&logoColor=black) | `journald`, PAM, user/group management, and `sudo` audit telemetry |
 
 ---
 
-## Technologies Used
+## ⚙️ Installation & Configuration Overview
 
-- **Ubuntu Server** — Hosts the Wazuh Manager and Wazuh Dashboard.
-- **Ubuntu Desktop** — Monitored Linux endpoint running the Wazuh Agent.
-- **Wazuh SIEM** — Security event collection, log analysis, rule matching, and dashboard visualization.
-- **OpenSSH** — Remote access service and SSH authentication log source.
-- **Linux Audit & System Logs** — `journald`, PAM, and system authentication/account logs.
-- **File Integrity Monitoring (FIM)** — Wazuh `syscheck` module for real-time file creation, modification, and deletion monitoring.
+1. **Wazuh SIEM (`Ubuntu-Server`):** Deployed Wazuh Manager and Wazuh Dashboard on `10.0.2.3` and verified core services were active.
+2. **Wazuh Agent (`Ubuntu-Desktop`):** Installed Wazuh Agent `4.14.11`, registered the endpoint as `UbuntuUser` (ID `001`), and confirmed **Active** status in the Dashboard.
+3. **OpenSSH Server (`Ubuntu-Desktop`):** Installed and enabled `openssh-server` to generate SSH authentication events.
+4. **FIM (`syscheck`):** Verified `<syscheck>` in `/var/ossec/etc/ossec.conf` with `realtime="yes"` on `/home/kv4lix/fim-test`.
 
----
-
-## Installation and Configuration Overview
-
-1. **Wazuh SIEM Deployment (`Ubuntu-Server`)**: Installed and configured Wazuh Manager and Wazuh Dashboard on `10.0.2.3`, and verified core services were running.
-2. **Wazuh Agent Onboarding (`Ubuntu-Desktop`)**: Installed Wazuh Agent `4.14.11`, registered the endpoint as `UbuntuUser` (ID `001`), and confirmed `Active` status in the Wazuh Dashboard.
-3. **OpenSSH Server Setup (`Ubuntu-Desktop`)**: Installed and enabled `openssh-server` so SSH authentication events could be generated and monitored.
-4. **FIM Configuration (`Ubuntu-Desktop`)**: Verified `<syscheck>` in `/var/ossec/etc/ossec.conf` with real-time monitoring enabled for `/home/kv4lix/fim-test`.
-
-See [docs/wazuh-setup.md](docs/wazuh-setup.md) for setup details and verification commands.
+> 📖 Detailed walkthrough: [docs/wazuh-setup.md](docs/wazuh-setup.md)
 
 ---
 
-## Completed Security Monitoring Tests
+## 🧪 Completed Security Monitoring Tests
 
-### A. Wazuh Installation and Agent Connection
-- Deployed Wazuh SIEM on `Ubuntu-Server` (`10.0.2.3`).
-- Configured Wazuh Agent `001` (`UbuntuUser`) on `Ubuntu-Desktop` (`10.0.2.15`).
-- Verified the agent appears as **Active** in the Wazuh Dashboard.
-
-### B. SSH Service Configuration
-OpenSSH Server was not initially installed on `Ubuntu-Desktop`. It was installed, enabled, and verified:
-
-```bash
-sudo apt update
-sudo apt install openssh-server -y
-sudo systemctl enable --now ssh
-sudo systemctl status ssh
-```
-
-Confirmed service state: `active (running)`.
-
-### C. SSH Failed Authentication Detection
-Performed a controlled failed SSH login attempt from `Ubuntu-Server` using a nonexistent username and incorrect password:
-
-```bash
-ssh fakeuser@10.0.2.15
-```
-
-Verified local SSH logs on `Ubuntu-Desktop` with `sudo journalctl -u ssh`, observing invalid user `fakeuser`, authentication failure, failed password, and connection closed entries. Wazuh detected the attempt with **Rule `5710`** (Level 5) along with related PAM/SSH events. See [docs/ssh-monitoring.md](docs/ssh-monitoring.md).
-
-### D. SSH Successful Authentication Detection
-Performed a successful SSH login from `Ubuntu-Server`:
-
-```bash
-ssh kv4lix@10.0.2.15
-```
-
-Verified the session (`whoami`, `hostname`, `exit`). Wazuh detected **Rule `5715`** (SSH authentication success), **Rule `5501`** (PAM login session opened), and **Rule `5502`** (PAM login session closed). See [docs/ssh-monitoring.md](docs/ssh-monitoring.md).
-
-### E. Linux User Creation Monitoring
-Created and verified a test user account on `Ubuntu-Desktop`:
-
-```bash
-sudo adduser testsecurity
-getent passwd testsecurity
-```
-
-Observed output:
-
-```text
-testsecurity:x:1001:1001:,,,:/home/testsecurity:/bin/bash
-```
-
-Wazuh detected **Rule `5902`** (new user), **Rule `5901`** (new group), **Rule `5904`** (user information changed), **Rule `5555`** (PAM password change), and **Rule `5402`** (sudo to root). See [docs/linux-user-monitoring.md](docs/linux-user-monitoring.md).
-
-### F. Sudo Privilege Monitoring
-Cleared cached sudo credentials and executed a privileged command on `Ubuntu-Desktop`:
-
-```bash
-sudo -k
-sudo whoami
-```
-
-Output: `root`. Wazuh detected **Rule `5402`** (`Successful sudo to ROOT executed`, Level 3). See [docs/sudo-monitoring.md](docs/sudo-monitoring.md).
-
-### G. File Integrity Monitoring (FIM)
-Verified `<syscheck>` configuration in `/var/ossec/etc/ossec.conf` with real-time monitoring on `/home/kv4lix/fim-test` and tested three file lifecycle events on `/home/kv4lix/fim-test/security-test.txt`:
-
-1. **File Creation**: Detected by Wazuh (**Rule `554`**, Level 5 — *File added to the system*).
-2. **File Modification**: Detected by Wazuh (**Rule `550`**, Level 7 — *Integrity checksum changed*).
-3. **File Deletion**: Confirmed that Wazuh detected the deletion event in **Threat Hunting → Events**.
-
-See [docs/file-integrity-monitoring.md](docs/file-integrity-monitoring.md) for the full configuration and test steps.
+| Stage | Scenario | Key Verification / Result | Guide |
+| :---: | :--- | :--- | :--- |
+| **A** | **Wazuh Setup & Agent Connection** | Agent `001` (`UbuntuUser`) connected and **Active** in Dashboard | [Setup](docs/wazuh-setup.md) |
+| **B** | **SSH Service Configuration** | Installed `openssh-server`; verified `active (running)` | [SSH](docs/ssh-monitoring.md) |
+| **C** | **SSH Failed Authentication** | `ssh fakeuser@10.0.2.15` → Detected **Rule `5710`** (Level 5) | [SSH](docs/ssh-monitoring.md) |
+| **D** | **SSH Successful Authentication** | `ssh kv4lix@10.0.2.15` → Detected **Rules `5715`, `5501`, `5502`** | [SSH](docs/ssh-monitoring.md) |
+| **E** | **Linux User Creation** | `sudo adduser testsecurity` → Detected **Rules `5902`, `5901`, `5904`, `5555`, `5402`** | [Users](docs/linux-user-monitoring.md) |
+| **F** | **Sudo Privilege Monitoring** | `sudo -k && sudo whoami` → Detected **Rule `5402`** (Level 3) | [Sudo](docs/sudo-monitoring.md) |
+| **G** | **File Integrity Monitoring (FIM)** | Creation (**Rule `554`**, L5), Modification (**Rule `550`**, L7), Deletion (Threat Hunting) | [FIM](docs/file-integrity-monitoring.md) |
 
 ---
 
-## Wazuh Detection Rules
+## 🚨 Wazuh Detection Rules
 
 | Rule ID | Description | Severity | Scenario |
-|---|---|---|---|
+| :---: | :--- | :---: | :--- |
 | `5710` | `sshd: Attempt to login using a non-existent user` | Level 5 | Failed SSH login |
 | `5715` | SSH authentication success | — | Successful SSH login |
 | `5501` | PAM login session opened | — | Successful SSH login |
@@ -169,14 +109,31 @@ See [docs/file-integrity-monitoring.md](docs/file-integrity-monitoring.md) for t
 
 ---
 
-## Screenshots and Evidence
+## 📸 Screenshots & Evidence
 
-All captured screenshots are stored in [`evidence/screenshots/`](evidence/screenshots/).
+All evidence screenshots are preserved in [`evidence/screenshots/`](evidence/screenshots/).
 
-### Setup and Environment Verification
+### Security Monitoring Tests
 
-| Screenshot | Description |
-|---|---|
+| Evidence | Description |
+| :---: | :--- |
+| ![SSH Service Status](evidence/screenshots/ssh-service-status.png) | **OpenSSH Service Status** — `ssh` service running on `Ubuntu-Desktop` |
+| ![SSH Failed Login Attempt](evidence/screenshots/ssh-failed-login-attempt.png) | **Failed SSH Login Test** — Controlled attempt with `fakeuser@10.0.2.15` |
+| ![Ubuntu SSH Auth Logs](evidence/screenshots/ubuntu-ssh-authentication-logs.png) | **SSH Authentication Logs** — Local `journalctl -u ssh` verification |
+| ![Wazuh SSH Failed Login Detection](evidence/screenshots/wazuh-ssh-failed-login-detection.png) | **Wazuh Failed SSH Detection** — Rule `5710` alert in Wazuh |
+| ![Wazuh Successful SSH Login](evidence/screenshots/wazuh-successful-ssh-login.png) | **Wazuh Successful SSH Login** — Rules `5715`, `5501`, and `5502` |
+| ![Ubuntu Linux User Creation](evidence/screenshots/ubuntu-linux-user-creation.png) | **Linux User Creation** — Creating and verifying `testsecurity` |
+| ![Wazuh User Creation Detection](evidence/screenshots/wazuh-user-creation-detection.png) | **Wazuh User Creation Detection** — User, group, PAM, and sudo events |
+| ![Wazuh Sudo Privilege Monitoring](evidence/screenshots/wazuh-sudo-privilege-monitoring.png) | **Sudo Privilege Monitoring** — Rule `5402` root execution alert |
+| ![Wazuh FIM File Creation](evidence/screenshots/wazuh-file-integrity-monitoring.png) | **FIM File Creation** — Rule `554` alert on `security-test.txt` |
+| ![Wazuh FIM File Modification](evidence/screenshots/wazuh-file-modification-detection.png) | **FIM File Modification** — Rule `550` checksum change alert |
+| ![Wazuh FIM File Deletion](evidence/screenshots/wazuh-file-deletion-detection.png) | **FIM File Deletion** — Deletion event verified in Threat Hunting → Events |
+
+<details>
+<summary><b>🖥️ Setup & Environment Verification Screenshots (9 images)</b></summary>
+
+| Evidence | Description |
+| :---: | :--- |
 | ![Server System Info](evidence/screenshots/server-system-info.png) | `server-system-info.png` — Ubuntu Server system information |
 | ![Server Network](evidence/screenshots/server-network.png) | `server-network.png` — Ubuntu Server network configuration |
 | ![Client System Info](evidence/screenshots/client-system-info.png) | `client-system-info.png` — Ubuntu Desktop system information |
@@ -187,51 +144,35 @@ All captured screenshots are stored in [`evidence/screenshots/`](evidence/screen
 | ![Registered Agents](evidence/screenshots/registered-agents.png) | `registered-agents.png` — Registered agents list |
 | ![Wazuh Dashboard Agents](evidence/screenshots/wazuh-dashboard-agents.png) | `wazuh-dashboard-agents.png` — Active agent in Wazuh Dashboard |
 
-### Security Monitoring Tests
-
-| Screenshot | Description |
-|---|---|
-| ![SSH Service Status](evidence/screenshots/ssh-service-status.png) | `ssh-service-status.png` — OpenSSH service running on Ubuntu Desktop |
-| ![SSH Failed Login Attempt](evidence/screenshots/ssh-failed-login-attempt.png) | `ssh-failed-login-attempt.png` — Controlled failed SSH login test |
-| ![Ubuntu SSH Auth Logs](evidence/screenshots/ubuntu-ssh-authentication-logs.png) | `ubuntu-ssh-authentication-logs.png` — SSH authentication logs via `journalctl` |
-| ![Wazuh SSH Failed Login Detection](evidence/screenshots/wazuh-ssh-failed-login-detection.png) | `wazuh-ssh-failed-login-detection.png` — Wazuh Rule `5710` failed SSH detection |
-| ![Wazuh Successful SSH Login](evidence/screenshots/wazuh-successful-ssh-login.png) | `wazuh-successful-ssh-login.png` — Wazuh successful SSH login & PAM session events |
-| ![Ubuntu Linux User Creation](evidence/screenshots/ubuntu-linux-user-creation.png) | `ubuntu-linux-user-creation.png` — Test user `testsecurity` creation on Ubuntu Desktop |
-| ![Wazuh User Creation Detection](evidence/screenshots/wazuh-user-creation-detection.png) | `wazuh-user-creation-detection.png` — Wazuh user/group creation detection |
-| ![Wazuh Sudo Privilege Monitoring](evidence/screenshots/wazuh-sudo-privilege-monitoring.png) | `wazuh-sudo-privilege-monitoring.png` — Wazuh Rule `5402` sudo privilege monitoring |
-| ![Wazuh FIM File Creation](evidence/screenshots/wazuh-file-integrity-monitoring.png) | `wazuh-file-integrity-monitoring.png` — Wazuh Rule `554` FIM file creation detection |
-| ![Wazuh FIM File Modification](evidence/screenshots/wazuh-file-modification-detection.png) | `wazuh-file-modification-detection.png` — Wazuh Rule `550` FIM file modification detection |
-| ![Wazuh FIM File Deletion](evidence/screenshots/wazuh-file-deletion-detection.png) | `wazuh-file-deletion-detection.png` — Wazuh FIM file deletion detection in Threat Hunting |
+</details>
 
 ---
 
-## Project Status
+## 📊 Project Status
 
-**Completed:**
-- Wazuh Manager and Dashboard setup on `Ubuntu-Server` (`10.0.2.3`)
-- Wazuh Agent `001` (`UbuntuUser`) onboarding on `Ubuntu-Desktop` (`10.0.2.15`)
-- OpenSSH server installation and logging verification
-- Failed and successful SSH authentication detection
-- Linux user creation and account management monitoring
-- Sudo privilege escalation monitoring
-- Real-time File Integrity Monitoring (creation, modification, deletion)
+- [x] Wazuh Manager & Dashboard deployed on `Ubuntu-Server` (`10.0.2.3`)
+- [x] Wazuh Agent `001` (`UbuntuUser`) connected from `Ubuntu-Desktop` (`10.0.2.15`)
+- [x] OpenSSH server installed and authentication logging verified
+- [x] Failed & successful SSH authentication detection validated
+- [x] Linux user creation & `sudo` privilege escalation monitoring validated
+- [x] Real-time File Integrity Monitoring (create, modify, delete) validated
 
 ---
 
-## Future Improvements
+## 🗺️ Future Roadmap
 
-The following items are **planned** for future lab stages and are not yet implemented:
+> **Note:** The items below are **planned** for upcoming lab stages and are **not yet implemented**.
 
-- Deploy **Kali Linux** as a controlled security testing machine.
-- Integrate **Suricata IDS** for network intrusion detection.
-- Implement **network traffic monitoring** across the lab environment.
-- Detect **suspicious network activity** through controlled testing.
-- Forward and correlate **Suricata alerts within Wazuh SIEM**.
-- Expand **security detection and investigation scenarios**.
+- [ ] Deploy **Kali Linux** as a controlled security testing machine
+- [ ] Integrate **Suricata IDS** for network intrusion detection
+- [ ] Implement **network traffic monitoring** across the lab
+- [ ] Detect **suspicious network activity** through controlled testing
+- [ ] Forward and correlate **Suricata alerts inside Wazuh SIEM**
+- [ ] Expand **security detection and investigation scenarios**
 
 ---
 
-## Documentation
+## 📚 Documentation
 
 - [Architecture Overview](docs/architecture.md)
 - [Wazuh Setup & Agent Onboarding](docs/wazuh-setup.md)
